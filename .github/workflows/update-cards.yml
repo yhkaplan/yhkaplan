@@ -5,6 +5,8 @@ on:
     - cron: "17 3 * * *" # Daily, off the hour to avoid GitHub's busy times
   workflow_dispatch:
 
+# STATS_TOKEN is a personal access token that lets the cards count private repos.
+# The action is pinned to a commit because it receives that token.
 permissions:
   contents: write
 
@@ -15,22 +17,24 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Generate stats card
-        uses: stats-organization/github-readme-stats-action@v2
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
         with:
           card: stats
           options: username=${{ github.repository_owner }}&show_icons=true&theme=blue-green
           path: profile/stats.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
           fail_on_error: true # Keep the last good card if fetching fails
+          core_version: "" # Use the version locked by the pinned action
 
       - name: Generate top languages card
-        uses: stats-organization/github-readme-stats-action@v2
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
         with:
           card: top-langs
           options: username=${{ github.repository_owner }}&layout=compact&theme=blue-green
           path: profile/top-langs.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
           fail_on_error: true
+          core_version: "" # Use the version locked by the pinned action
 
       - name: Commit cards
         run: |
