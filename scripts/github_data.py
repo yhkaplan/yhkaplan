@@ -1,7 +1,8 @@
 """Fetch the numbers behind the profile cards from the GitHub API.
 
 Private repos count toward every total, but their names are dropped here, so they
-can never reach a card or the public Actions log. Archived repos are skipped.
+can never reach a card or the public Actions log. Archived repos and the profile repo
+itself are skipped.
 """
 import datetime as dt
 import json
@@ -121,5 +122,6 @@ def fetch(user):
             "sizes": {e["node"]["name"]: e["size"] for e in r["languages"]["edges"]},
         }
         for r in fetch_repos(user, False)
+        if r["name"].lower() != user.lower()  # The profile repo only holds this script.
     ]
     return {"today": str(today), "years": years, "repos": repos, "hours": fetch_commit_hours(user, created, today, archived)}
