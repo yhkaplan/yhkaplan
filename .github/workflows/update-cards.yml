@@ -5,36 +5,21 @@ on:
     - cron: "17 3 * * *" # Daily, off the hour to avoid GitHub's busy times
   workflow_dispatch:
 
-# STATS_TOKEN is a personal access token that lets the cards count private repos.
-# The action is pinned to a commit because it receives that token.
 permissions:
   contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
 
-      - name: Generate stats card
-        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
-        with:
-          card: stats
-          options: username=${{ github.repository_owner }}&show_icons=true&theme=blue-green
-          path: profile/stats.svg
-          token: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
-          fail_on_error: true # Keep the last good card if fetching fails
-          core_version: "" # Use the version locked by the pinned action
-
-      - name: Generate top languages card
-        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
-        with:
-          card: top-langs
-          options: username=${{ github.repository_owner }}&layout=compact&theme=blue-green
-          path: profile/top-langs.svg
-          token: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
-          fail_on_error: true
-          core_version: "" # Use the version locked by the pinned action
+      # If fetching fails, this step fails and the last good cards stay in place.
+      - name: Draw cards
+        run: python3 scripts/cards.py "$GITHUB_REPOSITORY_OWNER"
+        env:
+          GH_TOKEN: ${{ secrets.STATS_TOKEN }} # Personal access token, so private repos count
 
       - name: Commit cards
         run: |
